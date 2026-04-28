@@ -19,13 +19,14 @@ GPU version of [DGL](https://www.dgl.ai/pages/start.html) are required to run Sp
 
 ## Installation
 
-We recommend using the conda virtual environment
+We recommend using `uv` to manage the experiment environment.
 
 ```bash
-$ conda env create -f environment.yml
+$ uv python install 3.11
+$ uv sync
 ```
 
-The installation of conda can be found [here](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html).
+The legacy `environment.yml` is kept as a reference for the original conda setup.
 
 ## Framework
 ![Image text](https://github.com/xhuang2016/SpLPG/blob/main/SpLPG.png)
@@ -37,30 +38,31 @@ We use 9 real-world graph datasets that are downloaded from [DGL](https://www.dg
 
 ## Running the code
 
-Follow the command below to run the code.
+Follow the commands below from the repository root.
 
 1. Download and preprocess dataset
 ```bash
-$ python3 preprocessing.py --arguments [xxx]
+$ uv run python src/preprocessing.py --arguments [xxx]
 ```
 
 2. Partition the graph
 ```bash
-$ python3 partitioning.py --arguments [xxx]
+$ uv run python src/partitioning.py --arguments [xxx]
 ```
 
 3. Training the GNN model
 ```bash
-$ python3 file_name.py --arguments [xxx]
+$ uv run python src/file_name.py --arguments [xxx]
 ```
 
 For example, run the following commands to train a GraphSAGE model via SpLPG with 4 workers on Cora dataset:
 ```bash
-$ python3 preprocessing.py --dataset cora
-$ python3 partitioning.py --dataset cora --number_partition 4 --method SpLPG
-$ python3 SpLPG.py --dataset cora --number_partition 4 --model_name GraphSAGE
+$ uv run python src/preprocessing.py --dataset cora
+$ uv run python src/partitioning.py --dataset cora --number_partition 4 --method SpLPG
+$ uv run python src/SpLPG.py --dataset cora --number_partition 4 --model_name GraphSAGE
 ```
 
 Note:
 > - Please check each **.py file for more detailed arguments.
 > - Please refer to our paper for more details.  
+> - The default `uv` environment installs a CPU build of DGL, so distributed runs automatically fall back to CPU. If you install a CUDA-enabled DGL build later, the scripts will pick GPU execution automatically.

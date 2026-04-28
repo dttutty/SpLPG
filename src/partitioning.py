@@ -21,6 +21,7 @@ warnings.filterwarnings('ignore', category=UserWarning, message='TypedStorage is
 import argparse
 import numba
 from numba.typed import Dict
+from runtime import DATASETS_DIR, OUTPUT_DIR
 
 @numba.njit
 def compute_p_edges(src, dst, node_degree):
@@ -284,7 +285,7 @@ class Partitioning():
         """Save the partitioned subgraphs as DGL graph objects."""
         
         if self.method == 'SpLPG':
-            for i in range(number_partition):
+            for i in range(self.number_partition):
                 edge_list = pd.read_csv(self.output_path + 'partition_' + str(i) + '.txt', sep=' ', names=['src','dst', 'weights'])
                 edge_weights = torch.tensor(edge_list['weights'])
                 g_p = dgl.graph((torch.tensor(edge_list['src']), torch.tensor(edge_list['dst'])), num_nodes=self.number_nodes)
@@ -323,7 +324,6 @@ class Partitioning():
 
 if __name__ == "__main__":
     print('====='*10)
-    path = os.path.abspath(os.path.join(os.getcwd(),'..'))
     
     parser = argparse.ArgumentParser(description='Graph Partitioning')
     parser.add_argument('--dataset', type=str, default='cora')
@@ -339,6 +339,6 @@ if __name__ == "__main__":
     partitioner = Partitioning(dataset = dataset, 
                             method = method,
                             number_partition = number_partition,
-                            input_path = path + '/datasets/',
-                            output_path = path + '/output/' + 'partitions-' + str(number_partition) + '/' + dataset + '/' + method + '/')
+                            input_path = str(DATASETS_DIR) + '/',
+                            output_path = str(OUTPUT_DIR / ('partitions-' + str(number_partition)) / dataset / method) + '/')
     partitioner.run()

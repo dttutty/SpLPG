@@ -17,6 +17,7 @@ from utils import negative_sample
 import warnings
 warnings.filterwarnings('ignore', category=UserWarning, message='TypedStorage is deprecated')
 import argparse
+from runtime import DATASETS_DIR
 
 def train_val_test_split(graph, split_ratio, neg_ratio):
 
@@ -163,8 +164,7 @@ def process_ogb(dataset, path):
 
 if __name__ == "__main__":
     print('====='*10)
-    path = os.path.abspath(os.path.join(os.getcwd(),'..'))
-    dataset_path = path + '/datasets/'
+    dataset_path = str(DATASETS_DIR) + '/'
 
     parser = argparse.ArgumentParser(description='Preprocessing')
     parser.add_argument('--dataset', type=str, default='cora')

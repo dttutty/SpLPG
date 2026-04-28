@@ -29,6 +29,7 @@ from torch.multiprocessing import Process
 import warnings
 warnings.filterwarnings('ignore', category=UserWarning, message='TypedStorage is deprecated')
 import argparse
+from runtime import DATASETS_DIR, OUTPUT_DIR, select_distributed_backend, select_worker_device
 
 
 @torch.no_grad()
@@ -115,10 +116,7 @@ def run(proc_id,
 
         g_train_full, reverse_eids_full = to_bidirected_with_reverse_mapping(train_graph)
 
-    if init_backend == 'nccl':
-        device = torch.device(proc_id)
-    else:
-        device = torch.device(proc_id % torch.cuda.device_count())
+    device = select_worker_device(proc_id, init_backend)
 
     # load partitioned graph
     glist, _ = load_graphs(output_path + 'partition_' + str(proc_id) + '.bin', [0])
@@ -198,7 +196,6 @@ def run(proc_id,
 
 if __name__ == '__main__':
     print('====='*10)
-    path = os.path.abspath(os.path.join(os.getcwd(),'..'))
 
     parser = argparse.ArgumentParser(description='PSGD-PA')
     parser.add_argument('--dataset', type=str, default='cora')
@@ -221,15 +218,11 @@ if __name__ == '__main__':
     lr = args.lr
     eval_steps = args.eval_steps
 
-    input_path = path + '/datasets/' + dataset
-    output_path = path + '/output/partitions-' + str(number_partition) + '/' + dataset + '/METIS/'
+    input_path = str(DATASETS_DIR / dataset)
+    output_path = str(OUTPUT_DIR / ('partitions-' + str(number_partition)) / dataset / 'METIS') + '/'
 
     # check number of devices and set init backend
-    number_devices = torch.cuda.device_count()
-    if number_devices == number_partition:
-        init_backend='nccl'
-    else:
-        init_backend='gloo'
+    init_backend = select_distributed_backend(number_partition)
 
     # calculate weights for model synchronization
     weights = []

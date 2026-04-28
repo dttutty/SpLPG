@@ -26,6 +26,7 @@ torch.manual_seed(42)
 import warnings
 warnings.filterwarnings('ignore', category=UserWarning, message='TypedStorage is deprecated')
 import argparse
+from runtime import DATASETS_DIR
 
 
 @torch.no_grad()
@@ -136,7 +137,6 @@ def run(path, model_name, epochs, acc, batch_size, lr, eval_steps, device):
         
 if __name__ == "__main__":      
     print('====='*10)
-    path = os.path.abspath(os.path.join(os.getcwd(),'..'))
     
     parser = argparse.ArgumentParser(description='Centralized GNN')
     parser.add_argument('--dataset', type=str, default='cora')
@@ -151,7 +151,7 @@ if __name__ == "__main__":
     print(args)
     
     
-    dataset_path = path + '/datasets/' + args.dataset
+    dataset_path = str(DATASETS_DIR / args.dataset)
     # train the model
     print("Training Starts..")
     run(dataset_path, 
